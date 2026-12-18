@@ -1,0 +1,94 @@
+# Architecture
+BR2_arm=y
+
+# Toolchain
+BR2_TOOLCHAIN_EXTERNAL=y
+BR2_TOOLCHAIN_EXTERNAL_CUSTOM=y
+BR2_TOOLCHAIN_EXTERNAL_DOWNLOAD=y
+BR2_TOOLCHAIN_EXTERNAL_URL="https://github.com/openipc/firmware/releases/download/$(OPENIPC_TOOLCHAIN).tgz"
+BR2_TOOLCHAIN_EXTERNAL_CUSTOM_PREFIX="arm-openipc-linux-musleabi"
+BR2_TOOLCHAIN_EXTERNAL_HEADERS_4_4=y
+BR2_TOOLCHAIN_EXTERNAL_CUSTOM_MUSL=y
+BR2_TOOLCHAIN_EXTERNAL_CXX=y
+
+# Kernel
+BR2_LINUX_KERNEL=y
+BR2_LINUX_KERNEL_CUSTOM_TARBALL=y
+# Kernel from the fork branch that carries ak3918ev200-4mb.dts (pinned by
+# full SHA for reproducibility). The DTS belongs in OpenIPC/linux, so it is
+# not shipped as a patch here; once it is merged upstream this goes back to
+# $(OPENIPC_KERNEL).
+BR2_LINUX_KERNEL_CUSTOM_TARBALL_LOCATION="https://github.com/kelvinzer0/linux/archive/35a348fe14529f04c998586c0a8844c5964664e5.tar.gz"
+BR2_LINUX_KERNEL_USE_CUSTOM_CONFIG=y
+BR2_LINUX_KERNEL_CUSTOM_CONFIG_FILE="$(EXTERNAL_VENDOR)/board/$(OPENIPC_SOC_FAMILY)/ak3918ev200-4mb.generic.config"
+# The uImage is the zImage with the board's DTB appended
+# (CONFIG_ARM_APPENDED_DTB), built by the kernel itself as on hisilicon.
+# For this 4 MiB variant the appended DTB is ak3918ev200-4mb (see the
+# kernel config), added by the global patch dir below.
+BR2_LINUX_KERNEL_UIMAGE=y
+BR2_LINUX_KERNEL_UIMAGE_LOADADDR="0x80008000"
+BR2_LINUX_KERNEL_XZ=y
+
+# Filesystem
+BR2_PACKAGE_BUSYBOX_CONFIG="$(BR2_EXTERNAL)/package/busybox/busybox.config"
+BR2_PACKAGE_UBOOT_TOOLS=y
+BR2_PACKAGE_ZLIB=y
+# BR2_PACKAGE_IFUPDOWN_SCRIPTS is not set
+# wireless-tools (iwconfig/iwlist) left out: wpa_supplicant drives the
+# ATBM603x over WEXT by itself.
+# BR2_PACKAGE_WIRELESS_TOOLS is not set
+BR2_PACKAGE_WPA_SUPPLICANT=y
+BR2_PACKAGE_WPA_SUPPLICANT_CLI=y
+BR2_PACKAGE_WPA_SUPPLICANT_PASSPHRASE=y
+BR2_TARGET_ROOTFS_CPIO=y
+BR2_TARGET_ROOTFS_SQUASHFS=y
+BR2_TARGET_ROOTFS_SQUASHFS4_XZ=y
+# 512K blocks: better XZ ratio than the 128K default, less RAM to
+# decompress on the camera than 1M.
+BR2_TARGET_ROOTFS_SQUASHFS_BS_512K=y
+
+# OpenIPC
+BR2_OPENIPC_SOC_VENDOR="anyka"
+BR2_OPENIPC_SOC_MODEL="ak3918ev200"
+# What ipcinfo -c reports here: the kernel's Hardware line is the board
+# name, Cloud39EV2_AK3918E80PIN_MNBD.
+BR2_OPENIPC_SOC_ALIASES="ak3918e80pin"
+BR2_OPENIPC_SOC_FAMILY="ak3918ev300"
+BR2_OPENIPC_VARIANT="lite"
+BR2_OPENIPC_FLASH_SIZE="4"
+# Boot area on this board is 256K (stock SPL 160K + env/DTB), not the
+# 0x50000 default of OpenIPC's own U-Boot: the repack size cap follows.
+BR2_OPENIPC_NOR_FIRMWARE_OFFSET=0x40000
+
+# Packages
+BR2_PACKAGE_ANYKA_OSDRV_AK3918EV200=y
+BR2_PACKAGE_DROPBEAR_OPENIPC=y
+# Pan/tilt heads with 4-wire steppers on GPIO, such as the Gwell one;
+# the pin map is board wiring, given at insmod (see the package Readme).
+BR2_PACKAGE_GPIOSTEP_OPENIPC=y
+BR2_PACKAGE_IPCTOOL=y
+# The board's WiFi is an ATBM603x on SDIO (stock log: atbm_sdio_module_init),
+# so it needs the SDIO build of the driver, not the USB one EV300L uses.
+BR2_PACKAGE_ATBM60XX=y
+BR2_PACKAGE_ATBM60XX_MODEL_603X=y
+BR2_PACKAGE_ATBM60XX_INTERFACE_SDIO=y
+# Our own streamer instead of majestic: it is what makes 4 MiB possible
+# (majestic + its libraries alone compress to ~700 KiB+).
+# BR2_PACKAGE_MAJESTIC is not set
+# BR2_PACKAGE_MAJESTIC_WEBUI is not set
+BR2_PACKAGE_SMOLRTSP=y
+BR2_PACKAGE_AK_RTSP_MINI=y
+BR2_PACKAGE_MOTORS=y
+# No library curl, event, ogg, opus, mbedtls, yaml or external WiFi
+# firmware: none of them is needed by ak-rtsp-mini and they do not fit.
+# BR2_PACKAGE_LIBCURL_OPENIPC is not set
+# BR2_PACKAGE_LIBEVENT_OPENIPC is not set
+# BR2_PACKAGE_LIBOGG_OPENIPC is not set
+# BR2_PACKAGE_LINUX_FIRMWARE_OPENIPC is not set
+# BR2_PACKAGE_MBEDTLS_OPENIPC is not set
+# BR2_PACKAGE_OPUS_OPENIPC is not set
+# BR2_PACKAGE_YAML_CLI is not set
+# U-Boot counts boots at 0x81f20000 (bootlimit=2); the kernel reserves that
+# word no-map, so S99bootok can clear it after a healthy boot (#3097).
+BR2_PACKAGE_OPENIPC_FAILSAFE=y
+BR2_ROOTFS_POST_IMAGE_SCRIPT="$(BR2_EXTERNAL_GENERAL_PATH)/scripts/post-image-split.sh"

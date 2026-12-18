@@ -1,0 +1,11 @@
+config BR2_PACKAGE_AK_RTSP_MINI
+	bool "ak-rtsp-mini"
+	depends on BR2_arm
+	depends on BR2_PACKAGE_SMOLRTSP
+	depends on BR2_PACKAGE_ANYKA_OSDRV_AK3918EV200
+	help
+	  Minimal RTSP H.264 streamer for AK3918EV200: the vendor video
+	  pipeline (ISP, V4L2 capture, encoder ring over UIO) feeding
+	  smolrtsp. A small replacement for majestic on 4 MiB boards.
+
+	  https://github.com/OpenIPC/ak3918ev200

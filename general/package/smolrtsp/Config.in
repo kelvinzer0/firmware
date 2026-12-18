@@ -1,0 +1,7 @@
+config BR2_PACKAGE_SMOLRTSP
+	bool "smolrtsp"
+	help
+	  A small, portable RTSP 1.0 implementation in C99 with RTP
+	  payload formats for H.264/H.265/H.266, AV1, JPEG and JPEG XS.
+
+	  https://github.com/OpenIPC/smolrtsp

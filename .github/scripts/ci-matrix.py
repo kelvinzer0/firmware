@@ -121,6 +121,9 @@ ALL_BOARDS = [
     # anyka-osdrv-ak3918av130.mk).
     "ak3910_lite", "ak3918_lite", "ak3918ev200_lite", "ak3918ev200_ultimate", "ak3918ev300_lite",
     "ak3916ev300_lite", "ak3918ev330_lite", "ak3918ev331_lite",
+    # S200W_EVB_CBD_AK3918EV200W_V1.0.0: the same SoC on a 4 MiB NOR with
+    # 32 MiB DRAM, so its own DTS (ak3918ev200-4mb) and a trimmed rootfs.
+    "ak3918ev200_4mb",
     "ak3918av130_lite",
     # Anyka [AK3918AV100]
     # The AnyCloud39AV100 SDK's own 4.4.282 kernel (OpenIPC/linux#208) and its

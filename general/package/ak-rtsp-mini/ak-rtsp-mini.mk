@@ -22,6 +22,8 @@ endef
 
 define AK_RTSP_MINI_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0755 $(@D)/ak_rtsp_mini $(TARGET_DIR)/usr/bin/ak_rtsp_mini
+	$(INSTALL) -D -m 0755 $(AK_RTSP_MINI_PKGDIR)/files/S95akrtsp \
+		$(TARGET_DIR)/etc/init.d/S95akrtsp
 endef
 
 $(eval $(generic-package))

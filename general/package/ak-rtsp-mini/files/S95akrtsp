@@ -1,0 +1,44 @@
+#!/bin/sh
+
+DAEMON="ak_rtsp_mini"
+DAEMON_PATH="/usr/bin/$DAEMON"
+
+start() {
+	echo -n "Starting $DAEMON: "
+	# The vendor ISP/encoder modules are loaded by S70vendor (load_anyka).
+	# Load the ATBM603x SDIO WiFi module here if networking has not
+	# brought wlan0 up yet.
+	if [ ! -e /sys/class/net/wlan0 ]; then
+		for m in /lib/modules/*/extra/hal_apollo/atbm603x_wifi_sdio.ko; do
+			[ -f "$m" ] && insmod "$m" 2>/dev/null
+		done
+	fi
+	start-stop-daemon -S -b -m -p /var/run/$DAEMON.pid -x "$DAEMON_PATH" -- --frames 4294967295
+	echo "OK"
+}
+
+stop() {
+	echo -n "Stopping $DAEMON: "
+	start-stop-daemon -K -q -x "$DAEMON_PATH"
+	echo "OK"
+}
+
+case "$1" in
+	start)
+		start
+		;;
+	stop)
+		stop
+		;;
+	restart)
+		stop
+		sleep 1
+		start
+		;;
+	*)
+		echo "Usage: $0 {start|stop|restart}"
+		exit 1
+		;;
+esac
+
+exit 0
